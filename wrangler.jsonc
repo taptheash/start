@@ -1,0 +1,41 @@
+// start.taptheash.us runs as ONE Cloudflare Worker: it serves the React app
+// (static assets) and the API under /api/*. An hourly cron re-scans the
+// taptheash.us zone so new subdomains show up on their own.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "start",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Lets the Worker fetch sibling sites on the same zone (vault., etc.)
+  // through Cloudflare's front door, so their titles/descriptions can be read.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": { "enabled": true },
+
+  "routes": [{ "pattern": "start.taptheash.us", "custom_domain": true }],
+
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Re-scan every hour.
+  "triggers": { "crons": ["0 * * * *"] },
+
+  "vars": {
+    "ZONE_NAME": "taptheash.us",
+    "SELF_HOST": "start.taptheash.us",
+    // Hostnames never listed (comma-separated). Hide others from the admin page.
+    "EXCLUDE_HOSTS": "start.taptheash.us,www.taptheash.us"
+  },
+
+  "kv_namespaces": [
+    { "binding": "STORE", "id": "0404b5ec3b20415198bc4e247a093cd2" }
+  ]
+
+  // Secrets (set in the Cloudflare dashboard, never committed):
+  //   CF_API_TOKEN    read-only token: Zone > Zone Read, Zone > DNS Read,
+  //                   Account > Workers Scripts Read
+  //   ADMIN_PASSWORD  password for the edit page at /admin
+}

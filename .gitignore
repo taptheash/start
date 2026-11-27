@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+*.log
+# Never commit user data, backups or exports.
+backups/
+exports/
+*.sqlite
+*.db

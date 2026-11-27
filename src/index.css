@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light dark; }
+
+.app-bg {
+  background-color: #f5f5f4;
+  background-image:
+    radial-gradient(circle at 88% 6%, rgba(242, 107, 22, 0.10), transparent 38%),
+    radial-gradient(circle at 8% 92%, rgba(120, 113, 108, 0.10), transparent 45%);
+  background-attachment: fixed;
+}
+@media (prefers-color-scheme: dark) {
+  .app-bg {
+    background-color: #0f0e0d;
+    background-image:
+      radial-gradient(circle at 88% 6%, rgba(242, 107, 22, 0.12), transparent 38%),
+      radial-gradient(circle at 8% 92%, rgba(168, 162, 158, 0.06), transparent 45%);
+  }
+}
+
+html, body { min-height: 100%; }
