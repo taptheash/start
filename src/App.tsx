@@ -109,7 +109,7 @@ export default function App() {
                   className="group flex h-full flex-col rounded-2xl border border-stone-200/80 bg-white/75 p-5 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-ember-300 hover:shadow-lg hover:shadow-ember-500/5 focus:outline-none focus-visible:ring-4 focus-visible:ring-ember-500/25 dark:border-stone-800 dark:bg-stone-900/60 dark:hover:border-ember-700"
                 >
                   <div className="flex items-start gap-3.5">
-                    <SiteIcon url={p.url} name={p.name} />
+                    <SiteIcon id={p.id} name={p.name} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <h2 className="truncate font-semibold text-stone-900 dark:text-stone-50">{p.name}</h2>

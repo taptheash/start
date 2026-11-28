@@ -20,7 +20,7 @@ app.use('*', async (c, next) => {
     }
   }
   await next();
-  c.header('Cache-Control', 'no-store');
+  if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');
 });
 
 app.get('/projects', async (c) => {
@@ -31,6 +31,39 @@ app.get('/projects', async (c) => {
     c.executionCtx.waitUntil(scan(c.env, state).then((s) => saveState(c.env, s)));
   }
   return c.json({ projects: publicList(state, c.env.ZONE_NAME), lastRun: state.lastRun ?? null });
+});
+
+// Site icons are fetched here, server-side, never by the visitor's browser.
+// A password-protected site (Basic auth) would otherwise pop a login prompt
+// just for its favicon. Our response never carries WWW-Authenticate.
+app.get('/icon/:id', async (c) => {
+  const state = await loadState(c.env);
+  const p = state.projects[c.req.param('id')];
+  if (!p) return c.body(null, 404);
+  let origin: string;
+  try {
+    origin = new URL(p.url).origin;
+  } catch {
+    return c.body(null, 404);
+  }
+  try {
+    const res = await fetch(`${origin}/favicon.ico`, {
+      headers: { 'User-Agent': 'start.taptheash.us indexer' },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(5000),
+      cf: { cacheTtl: 86400, cacheEverything: true }
+    });
+    const type = res.headers.get('content-type') ?? '';
+    if (!res.ok || !(type.startsWith('image/') || type.includes('icon'))) {
+      await res.body?.cancel();
+      return c.body(null, 404, { 'Cache-Control': 'public, max-age=3600' });
+    }
+    return new Response(res.body, {
+      headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=86400' }
+    });
+  } catch {
+    return c.body(null, 404, { 'Cache-Control': 'public, max-age=600' });
+  }
 });
 
 app.get('/session', async (c) => {

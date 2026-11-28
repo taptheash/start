@@ -10,14 +10,10 @@ function colorFor(s: string): string {
 }
 
 /** The site's own favicon, falling back to a coloured monogram. */
-export function SiteIcon({ url, name, size = 40 }: { url: string; name: string; size?: number }) {
+/** Icons come through our own /api/icon proxy so a password-protected site
+ *  can't trigger a browser login prompt. */
+export function SiteIcon({ id, name, size = 40 }: { id: string; name: string; size?: number }) {
   const [failed, setFailed] = useState(false);
-  let origin = url;
-  try {
-    origin = new URL(url).origin;
-  } catch {
-    /* keep as-is */
-  }
   const style = { width: size, height: size };
   if (failed) {
     return (
@@ -36,7 +32,7 @@ export function SiteIcon({ url, name, size = 40 }: { url: string; name: string; 
       style={style}
     >
       <img
-        src={`${origin}/favicon.ico`}
+        src={`/api/icon/${encodeURIComponent(id)}`}
         alt=""
         className="rounded"
         style={{ width: size * 0.6, height: size * 0.6 }}

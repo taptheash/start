@@ -271,7 +271,7 @@ function Row({ p, first, last, onMove, onSave, onDelete }: RowProps) {
     <li className={`rounded-2xl border bg-white/80 p-4 shadow-sm backdrop-blur transition dark:bg-stone-900/70 ${p.hidden ? 'border-dashed border-stone-300 opacity-60 dark:border-stone-700' : 'border-stone-200/80 dark:border-stone-800'}`}>
       <div className="flex gap-4">
         <div className="flex flex-col items-center gap-1">
-          <SiteIcon url={p.url} name={p.name} size={36} />
+          <SiteIcon id={p.id} name={p.name} size={36} />
           <div className="mt-1 flex flex-col">
             <button aria-label="Move up" disabled={first} onClick={() => onMove(-1)} className="rounded px-1 text-stone-400 hover:text-ember-600 disabled:opacity-30">
               ▲
